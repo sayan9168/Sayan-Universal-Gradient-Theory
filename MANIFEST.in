@@ -3,3 +3,4 @@ graft figures
 graft notebooks
 graft examples
 graft tests
+global-exclude __pycache__ *.py[cod]

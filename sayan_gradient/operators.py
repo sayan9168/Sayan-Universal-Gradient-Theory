@@ -222,12 +222,12 @@ def theta_s_line_integral(
     if method == "exact":
         li_b = float(sp.expi(np.log(xb)))
         li_a = float(sp.expi(np.log(xa)))
-        return float(sc.K * (np.sqrt(e) / tau) * (li_b - li_a))
+        return float(sc.K * sc.r0 * (np.sqrt(e) / tau) * (li_b - li_a))
 
     if method == "quad":
         integrand = lambda x: 1.0 / np.log(x)
         val, _ = spi.quad(integrand, xa, xb)
-        return float(sc.K * (np.sqrt(e) / tau) * val)
+        return float(sc.K * sc.r0 * (np.sqrt(e) / tau) * val)
 
     raise ValueError(f"Unknown integration method '{method}'. Supported: 'exact', 'quad'.")
 
@@ -311,8 +311,7 @@ def theta_critical_radius(
         Predicted critical radius :math:`R_c`.
     """
     sc = scales if scales is not None else ReferenceScales()
-    if theta_crit == 0:
-        raise ValueError("theta_crit must be non-zero.")
+    validate_positive(theta_crit, names=["theta_crit"])
     validate_positive(E_nb, delta_T, names=["E_nb", "delta_T"])
 
     e = np.asarray(E_nb, dtype=float) / sc.E0
@@ -352,8 +351,9 @@ def theta_critical_energy(
         Source energy :math:`E_c` required.
     """
     sc = scales if scales is not None else ReferenceScales()
-    if theta_crit == 0:
-        raise ValueError("theta_crit must be non-zero.")
+    validate_positive(theta_crit, names=["theta_crit"])
+    if sc.K == 0:
+        raise ValueError("A positive calibration constant K is required to invert for energy.")
     validate_positive(r, delta_T, names=["r", "delta_T"])
 
     r_arr = np.asarray(r, dtype=float)
@@ -398,6 +398,16 @@ def spatial_field_2d(
         Combined 2D scalar field array.
     """
     sc = scales if scales is not None else ReferenceScales()
+    if superposition not in ("linear", "root_sum_squares"):
+        raise ValueError("superposition must be 'linear' or 'root_sum_squares'.")
+    grid_x = np.asarray(grid_x, dtype=float)
+    grid_y = np.asarray(grid_y, dtype=float)
+    if grid_x.shape != grid_y.shape:
+        raise ValueError("grid_x and grid_y must have identical shapes.")
+    if not np.all(np.isfinite(grid_x)) or not np.all(np.isfinite(grid_y)):
+        raise ValueError("Grid coordinates must contain only finite values.")
+    if not sources:
+        raise ValueError("At least one source is required.")
     total_field = np.zeros_like(grid_x, dtype=float)
 
     for src in sources:

@@ -83,7 +83,7 @@ $$
 the integral is exact:
 
 $$
-\boxed{\;\Theta_S(a\to b) \;=\; \frac{K\sqrt{e}}{\tau}
+\boxed{\;\Theta_S(a\to b) \;=\; \frac{K r_0\sqrt{e}}{\tau}
       \Bigl[\operatorname{li}(x_b) - \operatorname{li}(x_a)\Bigr]\;}
 $$
 
