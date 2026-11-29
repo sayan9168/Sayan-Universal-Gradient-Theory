@@ -117,7 +117,7 @@ the logarithmic integral :math:`\operatorname{li}(x)=\int_0^x dt/\ln t`, the
 integral is exact:
 
 $$
-\boxed{\;\Theta_S(a\to b)=\frac{K\sqrt{e}}{\tau}
+\boxed{\;\Theta_S(a\to b)=\frac{K r_0\sqrt{e}}{\tau}
    \bigl[\operatorname{li}(x_b)-\operatorname{li}(x_a)\bigr]\;}
 $$
 

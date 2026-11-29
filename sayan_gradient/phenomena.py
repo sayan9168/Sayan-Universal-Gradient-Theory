@@ -122,8 +122,7 @@ def thermal_profile(
         Predicted thermal gradient :math:`\\Delta T`.
     """
     sc = scales if scales is not None else ReferenceScales()
-    if theta_target == 0:
-        raise ValueError("theta_target must be non-zero.")
+    validate_positive(theta_target, names=["theta_target"])
     validate_positive(E_nb, r, names=["E_nb", "r"])
 
     r_arr = np.asarray(r, dtype=float)
@@ -214,10 +213,21 @@ def calibrate_k(
     """
     sc = scales if scales is not None else ReferenceScales()
 
-    e = np.asarray(energies, dtype=float) / sc.E0
-    tau = np.asarray(delta_Ts, dtype=float) / sc.T0
-    x = np.asarray(radii, dtype=float) / sc.r0
-    y = np.asarray(observed_thetas, dtype=float)
+    raw = validate_positive(
+        energies, delta_Ts, radii, observed_thetas,
+        names=["energies", "delta_Ts", "radii", "observed_thetas"],
+    )
+    if any(a.ndim != 1 for a in raw):
+        raise ValueError("Calibration inputs must be one-dimensional sequences.")
+    if len({a.size for a in raw}) != 1:
+        raise ValueError("Calibration inputs must have the same number of observations.")
+    if raw[0].size < 2:
+        raise ValueError("At least two observations are required to estimate uncertainty.")
+
+    e = raw[0] / sc.E0
+    tau = raw[1] / sc.T0
+    x = raw[2] / sc.r0
+    y = raw[3]
 
     if np.any(x <= 1.0):
         raise ValueError(f"All radii must be strictly greater than reference r0={sc.r0}.")
@@ -270,10 +280,16 @@ def solve_destruction_distance(
         Radial distance where the field equals `theta_crit`.
     """
     sc = scales if scales is not None else ReferenceScales()
+    validate_positive(E_nb, theta_crit, names=["E_nb", "theta_crit"])
+    if len(r_bracket) != 2:
+        raise ValueError("r_bracket must contain exactly (r_min, r_max).")
     r_min, r_max = r_bracket
+    validate_positive(r_min, r_max, names=["r_min", "r_max"])
 
     if r_min <= sc.r0:
         raise ValueError(f"Lower bracket r_min must be strictly greater than reference r0={sc.r0}.")
+    if r_max <= r_min:
+        raise ValueError("Upper bracket r_max must be strictly greater than r_min.")
 
     def objective(r: float) -> float:
         dT = thermal_profile_fn(r)

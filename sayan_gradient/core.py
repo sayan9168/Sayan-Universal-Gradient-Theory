@@ -93,14 +93,11 @@ class ReferenceScales:
     K: float = 1.0
 
     def __post_init__(self) -> None:
-        if self.E0 <= 0:
-            raise ValueError(f"Reference energy scale E0 must be strictly positive, got {self.E0}.")
-        if self.T0 <= 0:
-            raise ValueError(f"Reference temperature scale T0 must be strictly positive, got {self.T0}.")
-        if self.r0 <= 0:
-            raise ValueError(f"Reference distance scale r0 must be strictly positive, got {self.r0}.")
-        if self.K < 0:
-            raise ValueError(f"Calibration constant K must be non-negative, got {self.K}.")
+        for name, value in (("E0", self.E0), ("T0", self.T0), ("r0", self.r0)):
+            if not np.isfinite(value) or value <= 0:
+                raise ValueError(f"Reference scale {name} must be finite and strictly positive, got {value}.")
+        if not np.isfinite(self.K) or self.K < 0:
+            raise ValueError(f"Calibration constant K must be finite and non-negative, got {self.K}.")
 
     def dimensionless_energy(self, E_nb: ArrayLike) -> ScalarOrArray:
         """Compute dimensionless energy ratio :math:`e = E_{nb} / E_0`."""
@@ -207,8 +204,12 @@ def validate_positive(
     for idx, arg in enumerate(arrays):
         arr = np.asarray(arg, dtype=float)
         var_name = names[idx] if names and idx < len(names) else f"Argument {idx}"
+        if arr.size == 0:
+            raise ValueError(f"{var_name} must not be empty.")
         if np.isnan(arr).any():
-            raise ValueError(f"{var_name} contains NaN values.")
+            raise ValueError(f"{var_name} contains NaN values; inputs must be finite.")
+        if not np.all(np.isfinite(arr)):
+            raise ValueError(f"{var_name} must contain only finite values.")
         if np.any(arr <= 0):
             raise ValueError(f"{var_name} must be strictly positive (> 0).")
         validated.append(arr)

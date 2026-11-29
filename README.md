@@ -4,7 +4,7 @@
 [![Python versions](https://img.shields.io/badge/python-3.9%20%7C%203.10%20%7C%203.11%20%7C%203.12-blue)](https://pypi.org/project/sayan-gradient/)
 [![DOI](https://img.shields.io/badge/DOI-10.5281%2FZENODO.22723745-blue.svg)](https://doi.org/10.5281/ZENODO.22723745)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![Tests](https://img.shields.io/badge/tests-49%20passed-brightgreen.svg)]()
+[![Tests](https://img.shields.io/badge/tests-61%20passed-brightgreen.svg)]()
 
 > **Production-ready Python package for computational physics, mathematical modeling of universal thermal gradients, nuclear energy destruction limits, and deep space analysis featuring the $\Theta_s$ (Theta-s) operator.**
 
@@ -40,7 +40,9 @@ where $K$ is the model's dimensionless calibration constant (default $1.0$ until
 ### 3. Radial Path-Integrated Operator (Contour Form)
 The line integral along a radial path $[r_a, r_b]$ ($r_b > r_a > r_0$) evaluates in closed form using the logarithmic integral $\operatorname{li}(x) = \operatorname{Ei}(\ln x)$:
 
-$$\Theta_S(a \to b) = \int_{r_a}^{r_b} \frac{\sqrt{e}}{\tau \ln(r/r_0)} \, dr = \frac{K \sqrt{e}}{\tau} \Bigl[ \operatorname{li}(x_b) - \operatorname{li}(x_a) \Bigr]$$
+$$\Theta_S(a \to b) = \int_{r_a}^{r_b} K\frac{\sqrt{e}}{\tau \ln(r/r_0)} \, dr = \frac{K r_0 \sqrt{e}}{\tau} \Bigl[ \operatorname{li}(x_b) - \operatorname{li}(x_a) \Bigr]$$
+
+The factor $r_0$ is required because this is an integral over physical distance $dr$. If integrating over dimensionless distance $dx$, the corresponding result omits $r_0$.
 
 ### 4. Spatial Radial Derivative (Field Gradient)
 The rate of field decay with distance is:
